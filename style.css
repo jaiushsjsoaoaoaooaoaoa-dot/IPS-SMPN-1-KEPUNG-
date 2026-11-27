@@ -94,10 +94,10 @@ h2{font-size:clamp(1.1rem,3.6vw,1.4rem);margin:10px 0 14px}
 @media(max-width:480px){.card{padding:16px}.btn{min-width:170px}.hud{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Identitas pemain & kirim hasil */
+/* Identitas pemain */
 .who{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
 .who input,.who select{font:inherit;padding:11px 16px;border-radius:99px;border:3px solid #d5e8da;background:#fff;color:var(--ink)}
 .who input{flex:1 1 190px;max-width:260px}
 .who input:focus,.who select:focus{outline:4px solid var(--o);outline-offset:1px}
+.who input.err{border-color:var(--red);background:#fde1de;animation:shake .4s}
 .who-line{text-align:center;font-weight:700;margin:4px 0 8px}
-.send{margin-top:18px;padding-top:14px;border-top:3px dashed #d5e8da}
