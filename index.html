@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECO QUEST: Potensi Lingkungan — Kelas 7A SMPN 1 Kepung</title>
+<title>ECO QUEST: Potensi Lingkungan — SMPN 1 Kepung</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,7 +27,14 @@
       <h1>ECO QUEST</h1>
       <p class="sub1">POTENSI EKONOMI LINGKUNGAN</p>
       <p class="sub2">Jelajahi lingkungan, temukan potensi, bangun ekonomi!</p>
-      <p class="kelas">KELAS 7A — SMPN 1 KEPUNG</p>
+      <p class="kelas" id="kelasLbl">KELAS 7A — SMPN 1 KEPUNG</p>
+      <div class="who">
+        <input id="pName" type="text" maxlength="30" placeholder="✏️ Tulis namamu" autocomplete="off" aria-label="Nama">
+        <select id="pClass" aria-label="Kelas">
+          <option>7A</option><option>7B</option><option>7C</option><option>7D</option>
+          <option>7E</option><option>7F</option><option>7G</option><option>7H</option>
+        </select>
+      </div>
       <div class="stack">
         <button id="bStart" class="btn big">▶ MULAI GAME</button>
         <button id="bCont" class="btn alt hide">⏩ LANJUTKAN</button>
@@ -44,6 +51,7 @@
     <div class="card">
       <h2>📖 Petunjuk Bermain</h2>
       <ul class="list">
+        <li>✏️ Tulis <b>nama</b> dan pilih <b>kelas</b>, lalu tekan Mulai Game.</li>
         <li>🗺️ Ada <b>4 mini-game</b> yang dimainkan berurutan, total 18 soal.</li>
         <li>✅ Jawaban benar = <b>+100 skor</b>. Jawab benar beruntun untuk <b>combo</b> (bonus skor).</li>
         <li>❤️ Kamu punya <b>3 nyawa</b> tiap mini-game. Setiap 3 jawaban benar beruntun, 1 nyawa kembali.</li>
@@ -88,7 +96,4 @@
   </section>
 </main>
 
-<div id="toast" class="toast hide"></div>
-<script src="script.js"></script>
-</body>
-</html>
+<d
