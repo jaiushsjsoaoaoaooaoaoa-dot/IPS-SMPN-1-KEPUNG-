@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECO QUEST: Potensi Lingkungan — Kelas 7A SMPN 1 Kepung</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Latar landscape animasi -->
+<div class="bg" aria-hidden="true">
+  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <svg class="hills" viewBox="0 0 1200 300" preserveAspectRatio="none">
+    <path class="h1" d="M0 140 Q200 30 400 120 T800 100 T1200 110 V300 H0Z"/>
+    <path class="h2" d="M0 200 Q250 110 500 190 T1000 165 T1200 185 V300 H0Z"/>
+  </svg>
+  <div class="river"></div>
+</div>
+
+<button id="mute" class="btn ghost sm fixed" aria-label="Suara">🔊</button>
+
+<main id="app">
+  <!-- MENU -->
+  <section id="menu" class="screen active">
+    <div class="card hero">
+      <div class="logo">🌍<span>🌱</span></div>
+      <h1>ECO QUEST</h1>
+      <p class="sub1">POTENSI EKONOMI LINGKUNGAN</p>
+      <p class="sub2">Jelajahi lingkungan, temukan potensi, bangun ekonomi!</p>
+      <p class="kelas">KELAS 7A — SMPN 1 KEPUNG</p>
+      <div class="stack">
+        <button id="bStart" class="btn big">▶ MULAI GAME</button>
+        <button id="bCont" class="btn alt hide">⏩ LANJUTKAN</button>
+        <button id="bHow" class="btn ghost">📖 PETUNJUK</button>
+        <label class="chk"><input type="checkbox" id="cTimer"> ⏱️ Aktifkan timer (30 detik/soal)</label>
+        <button id="bReset" class="btn ghost sm">🗑️ Reset progres</button>
+      </div>
+      <p class="small" id="hi"></p>
+    </div>
+  </section>
+
+  <!-- PETUNJUK -->
+  <section id="howto" class="screen">
+    <div class="card">
+      <h2>📖 Petunjuk Bermain</h2>
+      <ul class="list">
+        <li>🗺️ Ada <b>4 mini-game</b> yang dimainkan berurutan, total 18 soal.</li>
+        <li>✅ Jawaban benar = <b>+100 skor</b>. Jawab benar beruntun untuk <b>combo</b> (bonus skor).</li>
+        <li>❤️ Kamu punya <b>3 nyawa</b> tiap mini-game. Setiap 3 jawaban benar beruntun, 1 nyawa kembali.</li>
+        <li>💰 Di mini-game 2 kamu punya modal <b>Rp1.000.000</b>. Pilih usaha yang cocok dengan lingkungan!</li>
+        <li>♻️ Di mini-game 4, jaga <b>Ekonomi</b> dan <b>Lingkungan</b> tetap seimbang.</li>
+        <li>🏅 Kumpulkan XP, naik level, dan raih 5 badge. Bisa dimainkan bergantian dengan teman!</li>
+      </ul>
+      <button class="btn" data-go="menu">⬅ Kembali ke Menu</button>
+    </div>
+  </section>
+
+  <!-- PERMAINAN -->
+  <section id="play" class="screen">
+    <div class="hud card">
+      <button id="quit" class="btn ghost sm">⬅ Menu</button>
+      <span id="hLives"></span>
+      <span>⭐ <b id="hScore">0</b></span>
+      <span id="hLvl"></span>
+      <span id="hCombo"></span>
+      <span id="hTime"></span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="card q">
+      <div class="gname" id="gName"></div>
+      <div class="scene" id="scene"></div>
+      <div id="ind" class="ind"></div>
+      <h2 id="qText"></h2>
+      <div id="opts" class="opts"></div>
+      <div id="fb" class="fb hide" role="status"></div>
+      <button id="next" class="btn hide">Lanjut ➜</button>
+    </div>
+  </section>
+
+  <!-- RINGKASAN MINI-GAME -->
+  <section id="sum" class="screen">
+    <div class="card" id="sumBox"></div>
+  </section>
+
+  <!-- HASIL AKHIR -->
+  <section id="final" class="screen">
+    <div class="card" id="finBox"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast hide"></div>
+<script src="script.js"></script>
+</body>
+</html>
