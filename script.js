@@ -43,10 +43,15 @@ const BADGES = {
 };
 const RANKS = [[0,'🌱 Eco Beginner'],[31,'🥉 Local Explorer'],[51,'🥈 Smart Trader'],[76,'🥇 Eco Guardian'],[91,'🏆 Economic Master']];
 const KEY = 'ecoquest7a';
+/* ---------- PENGATURAN PENGIRIMAN HASIL (ISI DI SINI) ----------
+   githubRepo  : 'usernameKamu/nama-repo' → tombol "Kirim via GitHub" membuka Issue baru berisi hasil siswa.
+                 Biarkan 'USERNAME/NAMA-REPO' jika tidak dipakai (tombol disembunyikan).
+   formEndpoint: URL Formspree / Google Apps Script untuk kirim otomatis. Kosongkan jika tidak dipakai. */
+const CONFIG = { githubRepo:'USERNAME/NAMA-REPO', formEndpoint:'' };
 
 /* ---------- STATE ---------- */
-const newState = () => ({gi:0,next:0,qi:0,score:0,xp:0,streak:0,lives:3,c:0,n:0,gs:[],badges:[],modal:1000000,ek:50,li:50});
-let ST = newState(), Q = [], locked = false, tId = null, left = 0, timerOn = false, mute = false, best = 0, audio = null;
+const newState = () => ({name:'',cls:'7A',gi:0,next:0,qi:0,score:0,xp:0,streak:0,lives:3,c:0,n:0,gs:[],badges:[],modal:1000000,ek:50,li:50});
+let RES = null, ST = newState(), Q = [], locked = false, tId = null, left = 0, timerOn = false, mute = false, best = 0, audio = null;
 
 /* ---------- UTIL ---------- */
 const $ = s => document.querySelector(s);
@@ -60,6 +65,12 @@ function beep(f, d, type){ if (mute) return; try { audio = audio || new (window.
 function sparks(ok){ if (!ok) return; for (let i = 0; i < 8; i++){ const s = document.createElement('span'); s.className = 'spark'; s.textContent = ['✨','🌟','🍃'][i % 3]; s.style.left = (20 + Math.random()*60) + 'vw'; s.style.top = (45 + Math.random()*20) + 'vh'; document.body.appendChild(s); setTimeout(() => s.remove(), 1000); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify({st:ST,best:best})); } catch(e){} }
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function updateKelas(){ $('#kelasLbl').textContent = 'KELAS ' + $('#pClass').value + ' — SMPN 1 KEPUNG'; }
+function resultText(){ const r = RES; return ['ECO QUEST — Hasil Siswa','Nama: ' + r.nama,'Kelas: ' + r.kelas,'Skor: ' + r.skor,'XP: ' + r.xp,'Level: ' + r.level,'Benar: ' + r.benar + '/' + r.total + ' (' + r.persen + '%)','Rank: ' + r.rank,'Badge: ' + (r.badge.join(', ') || '-'),'Waktu: ' + r.waktu].join('\n'); }
+function sendGitHub(){ const t = 'Hasil Eco Quest - ' + RES.nama + ' (' + RES.kelas + ')'; window.open('https://github.com/' + CONFIG.githubRepo + '/issues/new?title=' + encodeURIComponent(t) + '&body=' + encodeURIComponent(resultText()), '_blank', 'noopener'); }
+async function sendForm(btn){ btn.disabled = true; try { const r = await fetch(CONFIG.formEndpoint, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(RES)}); if (!r.ok) throw new Error('gagal'); btn.textContent = '✅ Terkirim'; toast('✅ Hasil terkirim ke guru!'); } catch(e){ btn.disabled = false; toast('Gagal mengirim. Cek internet lalu coba lagi.'); } }
+function copyResult(){ const t = resultText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 Hasil disalin')).catch(() => prompt('Salin hasil ini:', t)); }
 function addBadge(k){ if (!ST.badges.includes(k)){ ST.badges.push(k); toast('Badge baru: ' + BADGES[k]); beep(880,.25); } }
 
 /* ---------- MENU ---------- */
@@ -69,7 +80,11 @@ function refreshMenu(){
   $('#bCont').classList.toggle('hide', !has);
   $('#hi').textContent = best ? '🏅 Skor tertinggi: ' + best : '';
 }
-function startNew(){ ST = newState(); startGame(0); }
+function startNew(){
+  const name = $('#pName').value.trim();
+  if (!name){ toast('✏️ Tulis namamu dulu ya'); $('#pName').focus(); show('menu'); return; }
+  ST = newState(); ST.name = name; ST.cls = $('#pClass').value; startGame(0);
+}
 function startGame(i){
   ST.gi = i; ST.qi = 0; ST.lives = 3; ST.streak = 0; ST.gs[i] = {c:0,n:0};
   if (i === 1) ST.modal = 1000000;
@@ -167,13 +182,19 @@ function finalScreen(){
   if (pct >= 91) addBadge('master');
   let rank = RANKS[0][1]; RANKS.forEach(r => { if (pct >= r[0]) rank = r[1]; });
   best = Math.max(best, ST.score); ST.next = GAMES.length; save();
+  RES = {nama:ST.name, kelas:ST.cls, skor:ST.score, xp:ST.xp, level:lvl(), benar:ST.c, total:TOTAL_Q, persen:pct, rank:rank, badge:ST.badges.map(k => BADGES[k]), waktu:new Date().toLocaleString('id-ID')};
+  const useGit = CONFIG.githubRepo && !CONFIG.githubRepo.startsWith('USERNAME');
   const bd = Object.keys(BADGES).map(k => '<span class="badge' + (ST.badges.includes(k) ? '' : ' lock') + '">' + BADGES[k] + '</span>').join('');
-  $('#finBox').innerHTML = '<h2 style="text-align:center">🏁 Petualangan Selesai!</h2><div class="rank">' + rank + '</div>' +
+  $('#finBox').innerHTML = '<h2 style="text-align:center">🏁 Petualangan Selesai!</h2><div class="rank">' + rank + '</div><p class="who-line">👤 <b>' + esc(ST.name) + '</b> — Kelas ' + ST.cls + '</p>' +
     '<div class="stats"><div class="stat"><b>' + ST.score + '</b>Total skor</div><div class="stat"><b>' + ST.xp + '</b>Total XP</div><div class="stat"><b>' + pct + '%</b>Jawaban benar</div><div class="stat"><b>Lv ' + lvl() + '</b>Level akhir</div></div>' +
     '<h2>🏅 Badge</h2><div class="badges">' + bd + '</div>' +
     '<h2>📚 Ringkasan materi</h2><ul class="list">' + GAMES.map(g => '<li>' + g.ic + ' <b>' + g.n + ':</b> ' + g.learn.join('; ') + '</li>').join('') + '</ul>' +
+    '<div class="row send">' + (CONFIG.formEndpoint ? '<button class="btn alt" id="bForm">📨 Kirim ke Guru</button>' : '') + (useGit ? '<button class="btn alt" id="bGit">🐙 Kirim via GitHub</button>' : '') + '<button class="btn ghost" id="bCopy">📋 Salin Hasil</button></div>' +
     '<div class="row"><button class="btn big" id="bAgain">🔄 MAIN LAGI</button><button class="btn ghost" data-go="menu">🏠 KEMBALI KE MENU</button></div>';
   $('#bAgain').onclick = startNew;
+  $('#bCopy').onclick = copyResult;
+  if ($('#bGit')) $('#bGit').onclick = sendGitHub;
+  if ($('#bForm')) $('#bForm').onclick = e => sendForm(e.target);
   show('final');
 }
 
@@ -181,12 +202,13 @@ function finalScreen(){
 document.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t){ clearInterval(tId); refreshMenu(); show(t.dataset.go); } });
 $('#bStart').onclick = startNew;
 $('#bHow').onclick = () => show('howto');
-$('#bCont').onclick = () => { const d = load(); if (!d) return; ST = Object.assign(newState(), d.st); ST.next >= GAMES.length ? finalScreen() : startGame(ST.next); };
+$('#bCont').onclick = () => { const d = load(); if (!d) return; ST = Object.assign(newState(), d.st); $('#pName').value = ST.name; $('#pClass').value = ST.cls; updateKelas(); ST.next >= GAMES.length ? finalScreen() : startGame(ST.next); };
 $('#bReset').onclick = () => { if (confirm('Hapus semua progres dan skor tertinggi?')){ try { localStorage.removeItem(KEY); } catch(err){} best = 0; ST = newState(); refreshMenu(); toast('Progres direset'); } };
+$('#pClass').onchange = updateKelas;
 $('#cTimer').onchange = e => { timerOn = e.target.checked; };
 $('#next').onclick = next;
 $('#quit').onclick = () => { clearInterval(tId); if (ST.n > 0) save(); refreshMenu(); show('menu'); };
 $('#mute').onclick = () => { mute = !mute; $('#mute').textContent = mute ? '🔇' : '🔊'; };
 
 /* ---------- INIT ---------- */
-(function init(){ const d = load(); if (d && d.best) best = d.best; refreshMenu(); })();
+(function init(){ const d = load(); if (d && d.best) best = d.best; if (d && d.st){ $('#pName').value = d.st.name || ''; $('#pClass').value = d.st.cls || '7A'; updateKelas(); } refreshMenu(); })();
